@@ -9,7 +9,7 @@
 | SRS ฉบับแก้ | `docs/srs/SRS-T18.docx` และ `.pdf` ฉบับ 1.1 · tag `srs-v1.1` |
 
 - issue ที่ทีมผู้ตรวจเปิดให้ (ลิงก์): ____ (บันทึกผลตรวจของทีม T17: https://github.com/itskotcha/wastetrack-se/blob/main/docs/vv/cp1/review-given.md)
-- issue ที่ทีมเราเปิดให้ทีมที่เราตรวจ (ลิงก์): ____
+- issue ที่ทีมเราเปิดให้ทีมที่เราตรวจ (ลิงก์):[ ____](https://github.com/itskotcha/wastetrack-se/blob/main/docs/vv/cp1/review-given.md)
 
 ## 2. ผู้รับผิดชอบรายส่วน
 
