@@ -9,7 +9,7 @@
 | SRS ฉบับแก้ | `docs/srs/SRS-T18.docx` และ `.pdf` ฉบับ 1.1 · tag `srs-v1.1` |
 
 - issue ที่ทีมผู้ตรวจเปิดให้ (ลิงก์): ____ (บันทึกผลตรวจของทีม T17: https://github.com/itskotcha/wastetrack-se/blob/main/docs/vv/cp1/review-given.md)
-- issue ที่ทีมเราเปิดให้ทีมที่เราตรวจ (ลิงก์):https://github.com/queyyz/Virtual-Reality-Fire-Safety-Training-System/issues/1#event-39202659286
+- issue ที่ทีมเราเปิดให้ทีมที่เราตรวจ (ลิงก์):  https://github.com/queyyz/Virtual-Reality-Fire-Safety-Training-System/issues/1#event-39202659286
 
 ## 2. ผู้รับผิดชอบรายส่วน
 
