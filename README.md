@@ -64,9 +64,31 @@ git lfs install   # ถ้ามีไฟล์ขนาดใหญ่
 
 - branch หลัก: `main`
 - วิธีรวมโค้ด: ทำใน branch แยก เปิด pull request ให้เพื่อนรีวิวก่อน merge (ส่วน F-03 และ F-05 ตรวจการตั้งค่า XR rig และค่าขอบเวลาเป็นพิเศษ)
-- CI ที่รันทุก pull request: ยังไม่มี
+- CI ที่รันทุก pull request: [`.github/workflows/lint.yml`](.github/workflows/lint.yml) ตรวจรูปแบบโค้ด C# ด้วย `dotnet format` และตรวจเอกสาร Markdown ด้วย `markdownlint-cli2`
 - แจ้งข้อบกพร่อง: เปิด issue ติดป้าย `type:defect` กับป้ายความรุนแรงหนึ่งป้าย `severity:critical`, `severity:major` หรือ `severity:minor`
 - รุ่นของเอกสาร: ใช้ git tag เช่น `srs-v1.0`, `srs-v1.1`
+
+### กติกาการรวมโค้ดของทีม (ใช้ทุก Sprint)
+
+ทีมยังไม่เปิด branch protection จึงใช้กติกานี้แทน ทุกคนในทีมต้องทำตามเหมือนกัน
+
+1. ห้าม push ตรงเข้า `main` ทำงานใน branch แยก ตั้งชื่อ `feat/ชื่อสั้น`, `fix/ชื่อสั้น`, `docs/ชื่อสั้น` หรือ `chore/ชื่อสั้น`
+2. เปิด pull request เข้า `main` โดยกรอกตามแม่แบบ [`.github/pull_request_template.md`](.github/pull_request_template.md) ระบุเลขข้อกำหนด (เช่น FR-05.04) หรือ issue ที่เกี่ยวข้อง
+3. ต้องมีเพื่อนในทีมรีวิวอย่างน้อย 1 คน และผู้รีวิวกด Approve ก่อน merge ผู้เขียนไม่ approve หรือ merge pull request ของตัวเองก่อนมี Approve
+4. workflow `Lint` ต้องผ่าน (เครื่องหมายถูกสีเขียว) ก่อน merge ถ้าไม่ผ่านให้แก้ใน branch เดิมแล้ว push ซ้ำ
+5. ผู้รีวิวดูอย่างน้อย: ตรงกับข้อกำหนดใน SRS หรือไม่ มีไฟล์ที่ไม่ควรอยู่ใน repo หรือไม่ (เช่น `Library/`, `Temp/`, ไฟล์สำเนา `(1)`) ชื่อและโครงสร้างอ่านง่ายหรือไม่ และค่าที่ฝังในโค้ดมีเหตุผลหรือไม่
+6. ใช้ "Squash and merge" เพื่อให้ประวัติใน `main` อ่านง่าย แล้วลบ branch ที่ merge แล้ว
+7. ถ้าใช้ AI ช่วยเขียนโค้ดหรือเอกสาร ระบุไว้ในรายละเอียด pull request และผู้เขียนต้องอ่านและเข้าใจสิ่งที่ส่งเอง
+
+ตรวจรูปแบบโค้ดในเครื่องก่อนเปิด pull request (ต้องติดตั้ง .NET SDK 8 และ Node.js):
+
+```bash
+dotnet format whitespace Assets/Scripts --folder --verify-no-changes
+dotnet format whitespace Assets/Editor --folder --verify-no-changes
+npx --yes markdownlint-cli2@0.18.1
+```
+
+ถ้า `dotnet format` ฟ้อง ให้รันคำสั่งเดิมโดยไม่ใส่ `--verify-no-changes` เพื่อให้มันแก้รูปแบบให้เอง
 
 ---
 

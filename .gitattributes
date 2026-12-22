@@ -1,0 +1,5 @@
+# ให้ไฟล์โค้ดและเอกสารใช้ LF เหมือนกันทุกเครื่อง (กันปัญหา CRLF ของ Windows ทำให้ lint ไม่ผ่าน)
+*.cs   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.jsonc text eol=lf
