@@ -1,0 +1,59 @@
+name: Lint
+
+# รัน linter ทุก pull request ที่เข้า main และทุก push บน main
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  csharp:
+    name: C# (dotnet format)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # ตรวจเฉพาะโค้ดที่ทีมเขียนเอง (ไม่ตรวจ Assets/Samples ที่มาจาก Unity)
+      # ใช้ --folder เพราะ Assembly-CSharp.csproj ที่ Unity สร้างอ้างอิงไลบรารีในเครื่อง รันบน CI ไม่ได้
+      - name: ตรวจรูปแบบโค้ด Assets/Scripts
+        run: dotnet format whitespace Assets/Scripts --folder --verify-no-changes --verbosity detailed
+
+      - name: ตรวจรูปแบบโค้ด Assets/Editor
+        if: ${{ !cancelled() }}
+        run: dotnet format whitespace Assets/Editor --folder --verify-no-changes --verbosity detailed
+
+      # ถ้าไม่ผ่าน แสดงสิ่งที่ formatter จะแก้ใน log เพื่อดูได้ทันที
+      - name: แสดงสิ่งที่ต้องแก้ (เมื่อไม่ผ่านเท่านั้น)
+        if: ${{ failure() }}
+        run: |
+          dotnet format whitespace Assets/Scripts --folder
+          dotnet format whitespace Assets/Editor --folder
+          git --no-pager diff --stat
+          git --no-pager diff
+
+  markdown:
+    name: Markdown (markdownlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # ไฟล์ตั้งค่าอยู่ที่ .markdownlint-cli2.jsonc (กำหนดไฟล์ที่ตรวจและกฎที่ปิดไว้)
+      - name: ตรวจเอกสาร README.md และ docs/
+        run: npx --yes markdownlint-cli2@0.18.1
