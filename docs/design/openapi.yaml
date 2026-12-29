@@ -1,0 +1,1079 @@
+# docs/design/openapi.yaml — ฉบับ 1.0 (D08-B)
+# สร้างจากข้อมูลชุดเดียวกับตารางที่ 19 ในหัวข้อ 6.2 ของ SDD-T18
+openapi: 3.1.0
+info:
+  title: Cloud API ระบบ VR ฝึกระนาดเอก (ทีม T18)
+  version: 1.0.0
+  description: 'API ของส่วนบริการบนคลาวด์ ตาม SDD ฉบับ 1.0 หัวข้อ 6.2 ทุก operation ระบุ x-requirements (ความต้องการใน SRS
+    ฉบับ 1.2) และ x-roles (public, learner, admin) สถานะ: ออกแบบแล้ว ยังไม่สร้าง'
+servers:
+- url: https://[ระบุโดเมน]/api/v1
+  description: ทดลองใช้ (UAT) ยังไม่กำหนด
+- url: http://localhost:8080/api/v1
+  description: เครื่องพัฒนา
+tags:
+- name: auth
+  description: เข้าสู่ระบบ
+- name: me
+  description: ข้อมูลของตนเอง
+- name: progress
+  description: ความคืบหน้าของบท
+- name: results
+  description: ผลการฝึกและประวัติ
+- name: admin
+  description: ผู้ดูแลระบบ
+- name: system
+  description: ตรวจสถานะ
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      summary: เข้าสู่ระบบ
+      description: ตรวจชื่อผู้ใช้และรหัสผ่าน คืนโทเค็นและบทบาท ผิดครบ 5 ครั้งระงับ 15 นาที
+      tags:
+      - auth
+      x-requirements:
+      - FR-01.01
+      - FR-01.02
+      - FR-01.07
+      - FR-08.04
+      x-roles:
+      - public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: เข้าสู่ระบบสำเร็จ (FR-01.01)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: 'INVALID_CREDENTIALS: ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือบัญชีถูกปิดใช้งาน (FR-01.02)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: VALIDATION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 'LOGIN_LOCKED: ผิดครบ 5 ครั้ง ระงับ 15 นาที (FR-01.07)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: ออกจากระบบ
+      description: เพิกถอนเซสชันปัจจุบัน
+      tags:
+      - auth
+      x-requirements:
+      - FR-01.05
+      x-roles:
+      - learner
+      - admin
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: ออกจากระบบแล้ว เซสชันถูกเพิกถอน
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me:
+    get:
+      operationId: getMe
+      summary: ดูข้อมูลและบทบาทของตนเอง
+      description: คืนชื่อที่ใช้แสดง บทบาท และสถานะการรับทราบประกาศ
+      tags:
+      - me
+      x-requirements:
+      - FR-01.03
+      x-roles:
+      - learner
+      - admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: ข้อมูลของตนเอง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/privacy-ack:
+    post:
+      operationId: ackPrivacy
+      summary: รับทราบประกาศข้อมูลส่วนบุคคล
+      description: บันทึกเวลาที่ผู้ใช้รับทราบ
+      tags:
+      - me
+      x-requirements:
+      - DR-03
+      - NFR-03
+      x-roles:
+      - learner
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: บันทึกการรับทราบแล้ว
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /health:
+    get:
+      operationId: health
+      summary: ตรวจว่าเชื่อมต่อบริการได้
+      description: ใช้ตรวจการเชื่อมต่อก่อนเข้าสู่ระบบและก่อนส่งผลค้างในคิว
+      tags:
+      - system
+      x-requirements:
+      - FR-01.06
+      - FR-07.03
+      x-roles:
+      - public
+      security: []
+      responses:
+        '200':
+          description: เชื่อมต่อบริการได้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/progress:
+    get:
+      operationId: getProgress
+      summary: ดูสถานะและคะแนนของทั้ง 8 บท
+      description: คืนสถานะ locked, unlocked, passed พร้อมคะแนนล่าสุดและสูงสุดของแต่ละบท
+      tags:
+      - progress
+      x-requirements:
+      - FR-02.02
+      - FR-02.05
+      - FR-02.08
+      x-roles:
+      - learner
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: สถานะของ 8 บท
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressList'
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/results:
+    post:
+      operationId: postResult
+      summary: ส่งผลของรอบฝึกหรือทดสอบ
+      description: บันทึกผลแบบไม่ซ้ำด้วย client_result_id ในธุรกรรมเดียวกับการปรับความคืบหน้าและการปลดล็อกบทถัดไป
+      tags:
+      - results
+      x-requirements:
+      - FR-07.01
+      - FR-06.04
+      - FR-02.06
+      - FR-02.09
+      - FR-05.07
+      - FR-05.08
+      x-roles:
+      - learner
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultCreate'
+      responses:
+        '201':
+          description: บันทึกผลครั้งแรก
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultStored'
+        '200':
+          description: client_result_id ซ้ำ คืนผลที่บันทึกไว้แล้ว ไม่สร้างแถวใหม่
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultStored'
+        '409':
+          description: 'CHAPTER_LOCKED: บทนี้ยังล็อกอยู่'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'PRIVACY_NOT_ACKNOWLEDGED: ยังไม่ได้รับทราบประกาศ'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'VALIDATION_ERROR: ข้อมูลผิดรูปแบบ'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      operationId: listResults
+      summary: ดูประวัติของตนเอง
+      description: เรียงจากล่าสุด แบ่งหน้า พร้อมคะแนนสูงสุดของแต่ละบท
+      tags:
+      - results
+      x-requirements:
+      - FR-07.02
+      x-roles:
+      - learner
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: ประวัติเรียงจากล่าสุด พร้อมคะแนนสูงสุดต่อบท
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultList'
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/results/export.pdf:
+    get:
+      operationId: exportResults
+      summary: ส่งออกประวัติเป็น PDF (ระดับ Could)
+      description: สร้าง PDF ประวัติของผู้เรียนที่เรียก และบันทึกเหตุการณ์ส่งออก
+      tags:
+      - results
+      x-requirements:
+      - FR-07.05
+      - NFR-09
+      - FR-08.04
+      x-roles:
+      - learner
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: ไฟล์ PDF ของประวัติผู้เรียน
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/users:
+    get:
+      operationId: listUsers
+      summary: ดูรายการผู้ใช้
+      description: ใช้เลือกบัญชีเพื่อเปลี่ยนสิทธิ์ ปิดใช้งาน หรือลบข้อมูล
+      tags:
+      - admin
+      x-requirements:
+      - FR-08.01
+      - FR-08.02
+      - FR-08.03
+      - FR-08.06
+      - FR-01.08
+      x-roles:
+      - admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: รายการผู้ใช้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserList'
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'FORBIDDEN: ไม่มีสิทธิ์ (FR-01.08)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createUser
+      summary: สร้างบัญชีผู้ใช้
+      description: สร้างบัญชีพร้อมความคืบหน้าตั้งต้น (บท 1 ปลดล็อก บท 2–8 ล็อก) ปฏิเสธเมื่อกรอกไม่ครบหรือชื่อซ้ำ
+      tags:
+      - admin
+      x-requirements:
+      - FR-08.01
+      - FR-02.08
+      - FR-01.04
+      - FR-01.08
+      - FR-08.04
+      x-roles:
+      - admin
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: สร้างบัญชีแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '409':
+          description: 'USERNAME_TAKEN: ชื่อผู้ใช้ซ้ำ'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'VALIDATION_ERROR: กรอกไม่ครบหรือผิดรูปแบบ'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'FORBIDDEN: ไม่มีสิทธิ์ (FR-01.08)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/users/{userId}/role:
+    put:
+      operationId: changeRole
+      summary: เปลี่ยนบทบาทของบัญชี
+      description: สิทธิ์ใหม่ใช้เมื่อเข้าสู่ระบบครั้งถัดไป
+      tags:
+      - admin
+      x-requirements:
+      - FR-08.02
+      - FR-01.03
+      - FR-01.08
+      - FR-08.04
+      x-roles:
+      - admin
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleChange'
+      responses:
+        '200':
+          description: เปลี่ยนบทบาทแล้ว (ใช้เมื่อเข้าสู่ระบบครั้งถัดไป)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'FORBIDDEN: ไม่มีสิทธิ์ (FR-01.08)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 'NOT_FOUND: ไม่พบผู้ใช้'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/users/{userId}/deactivate:
+    post:
+      operationId: deactivateUser
+      summary: ปิดใช้งานบัญชี
+      description: เพิกถอนเซสชัน คงประวัติไว้ (หน้าเว็บต้องให้กดยืนยันก่อนเรียก)
+      tags:
+      - admin
+      x-requirements:
+      - FR-08.03
+      - FR-01.08
+      - FR-08.04
+      - UI-04
+      x-roles:
+      - admin
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: ปิดใช้งานแล้ว ประวัติยังอยู่
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'FORBIDDEN: ไม่มีสิทธิ์ (FR-01.08)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 'NOT_FOUND: ไม่พบผู้ใช้'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/users/{userId}:
+    delete:
+      operationId: deleteUser
+      summary: ลบข้อมูลผู้ใช้ตามคำขอ
+      description: ลบบัญชี ความคืบหน้า ผลการฝึก และเซสชัน
+      tags:
+      - admin
+      x-requirements:
+      - FR-08.06
+      - FR-01.08
+      - FR-08.04
+      - NFR-03
+      x-roles:
+      - admin
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: ลบข้อมูลผู้ใช้แล้ว
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'FORBIDDEN: ไม่มีสิทธิ์ (FR-01.08)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 'NOT_FOUND: ไม่พบผู้ใช้'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/audit-logs:
+    get:
+      operationId: listAuditLogs
+      summary: ดูบันทึกเหตุการณ์
+      description: เรียงจากล่าสุด ถอดรหัสรายละเอียดก่อนตอบ
+      tags:
+      - admin
+      x-requirements:
+      - FR-08.05
+      - NFR-07
+      - FR-01.08
+      x-roles:
+      - admin
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: บันทึกเหตุการณ์ เรียงจากล่าสุด
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogList'
+        '401':
+          description: 'UNAUTHENTICATED: โทเค็นไม่มี หมดอายุ หรือถูกเพิกถอน'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 'FORBIDDEN: ไม่มีสิทธิ์ (FR-01.08)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              enum:
+              - INVALID_CREDENTIALS
+              - LOGIN_LOCKED
+              - UNAUTHENTICATED
+              - FORBIDDEN
+              - PRIVACY_NOT_ACKNOWLEDGED
+              - VALIDATION_ERROR
+              - USERNAME_TAKEN
+              - CHAPTER_LOCKED
+              - NOT_FOUND
+              - INTERNAL_ERROR
+            message:
+              type: string
+              description: ข้อความภาษาไทยที่แสดงแก่ผู้ใช้ได้
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  issue:
+                    type: string
+            retry_after_seconds:
+              type: integer
+              description: ใช้กับ LOGIN_LOCKED
+    LoginRequest:
+      type: object
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 32
+        password:
+          type: string
+          format: password
+    LoginResponse:
+      type: object
+      required:
+      - token
+      - expiresAt
+      - role
+      - displayName
+      - privacyAcknowledged
+      properties:
+        token:
+          type: string
+          description: JWT มี jti ตรงกับ sessions.id
+        expiresAt:
+          type: string
+          format: date-time
+        role:
+          $ref: '#/components/schemas/Role'
+        displayName:
+          type: string
+        privacyAcknowledged:
+          type: boolean
+    Role:
+      type: string
+      enum:
+      - learner
+      - admin
+    Me:
+      type: object
+      required:
+      - id
+      - displayName
+      - role
+      - privacyAcknowledged
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        privacyAcknowledged:
+          type: boolean
+    Health:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+    ChapterStatus:
+      type: string
+      enum:
+      - locked
+      - unlocked
+      - passed
+    ChapterProgress:
+      type: object
+      required:
+      - chapterNo
+      - name
+      - status
+      properties:
+        chapterNo:
+          type: integer
+          minimum: 1
+          maximum: 8
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ChapterStatus'
+        lastScore:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100
+        bestScore:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100
+    ProgressList:
+      type: object
+      required:
+      - chapters
+      properties:
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChapterProgress'
+    ResultCreate:
+      type: object
+      required:
+      - clientResultId
+      - chapterNo
+      - mode
+      - score
+      - accuracyPct
+      - rhythmPoints
+      - playedAt
+      description: ไม่มีข้อมูลการตรวจจับมือในรูปแบบนี้ (DR-02)
+      properties:
+        clientResultId:
+          type: string
+          format: uuid
+        chapterNo:
+          type: integer
+          minimum: 1
+          maximum: 8
+        mode:
+          type: string
+          enum:
+          - practice
+          - test
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        accuracyPct:
+          type: integer
+          minimum: 0
+          maximum: 100
+        rhythmPoints:
+          type: number
+          minimum: 0
+          maximum: 40
+        playedAt:
+          type: string
+          format: date-time
+    ResultStored:
+      type: object
+      required:
+      - id
+      - passed
+      - chapters
+      properties:
+        id:
+          type: string
+          format: uuid
+        passed:
+          type: boolean
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChapterProgress'
+    ResultItem:
+      type: object
+      required:
+      - id
+      - chapterNo
+      - mode
+      - score
+      - accuracyPct
+      - rhythmPoints
+      - passed
+      - playedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        chapterNo:
+          type: integer
+        mode:
+          type: string
+          enum:
+          - practice
+          - test
+        score:
+          type: integer
+        accuracyPct:
+          type: integer
+        rhythmPoints:
+          type: number
+        passed:
+          type: boolean
+        playedAt:
+          type: string
+          format: date-time
+    ResultList:
+      type: object
+      required:
+      - items
+      - bestScores
+      - page
+      - pageSize
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultItem'
+        bestScores:
+          type: array
+          items:
+            type: object
+            properties:
+              chapterNo:
+                type: integer
+              bestScore:
+                type:
+                - integer
+                - 'null'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+    UserCreate:
+      type: object
+      required:
+      - username
+      - displayName
+      - initialPassword
+      - role
+      properties:
+        username:
+          type: string
+          pattern: ^[a-z0-9_.]{3,32}$
+        displayName:
+          type: string
+          maxLength: 60
+        initialPassword:
+          type: string
+          format: password
+          minLength: 8
+        role:
+          $ref: '#/components/schemas/Role'
+    User:
+      type: object
+      required:
+      - id
+      - username
+      - displayName
+      - role
+      - isActive
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    UserList:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    RoleChange:
+      type: object
+      required:
+      - role
+      properties:
+        role:
+          $ref: '#/components/schemas/Role'
+    AuditLogItem:
+      type: object
+      required:
+      - id
+      - action
+      - at
+      properties:
+        id:
+          type: integer
+          format: int64
+        actorId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        action:
+          type: string
+          enum:
+          - login
+          - login_failed
+          - logout
+          - user_created
+          - role_changed
+          - user_deactivated
+          - user_deleted
+          - history_exported
+        targetUserId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        detail:
+          type:
+          - string
+          - 'null'
+          description: ถอดรหัสแล้ว ผู้ดูแลเท่านั้นที่เห็น (NFR-07)
+        at:
+          type: string
+          format: date-time
+    AuditLogList:
+      type: object
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLogItem'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer

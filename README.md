@@ -29,8 +29,8 @@
 
 ## 3. เทคโนโลยีและการรันระบบ
 
-- ภาษา เฟรมเวิร์ก และฐานข้อมูล: C# บน Unity 6 (Universal Render Pipeline) ใช้ XR Interaction Toolkit, XR Hands และ OpenXR ตอนนี้ยังไม่มีฐานข้อมูลภายนอก (ที่เก็บข้อมูลยังต้องยืนยัน ดู TBD-09 ใน SRS)
-- บริการภายนอกที่ระบบใช้: ไม่มี (การแชร์ไป LINE ยังไม่ทำ ระดับ C)
+- ภาษา เฟรมเวิร์ก และฐานข้อมูล: C# บน Unity 6 (Universal Render Pipeline) ใช้ XR Interaction Toolkit, XR Hands และ OpenXR ส่วนบริการบนคลาวด์ (บัญชีผู้ใช้ และคะแนนที่ส่งขึ้นคลาวด์) ปิด TBD-09 ใน SRS 1.2 แล้ว ออกแบบไว้ใน SDD 1.0 เป็น ASP.NET Core 8 กับ PostgreSQL 16 (ข้อเสนอ รอทีมยืนยัน) ยังไม่ได้สร้าง
+- บริการภายนอกที่ระบบใช้: ไม่มี (การแชร์ไป LINE ยังไม่ออกแบบ ระดับ C รอ TBD-04)
 - สิ่งที่ต้องติดตั้งก่อน: Unity Hub และ Unity 6 ตามเวอร์ชันในไฟล์ `ProjectSettings/ProjectVersion.txt` พร้อมโมดูล Android Build Support, Git และ Git LFS (ถ้า repo มีไฟล์ขนาดใหญ่) และแว่น Meta Quest 2
 
 ติดตั้งและรันบนเครื่องตัวเอง
@@ -54,11 +54,12 @@ git lfs install   # ถ้ามีไฟล์ขนาดใหญ่
 | เอกสาร | ไฟล์ใน repo | ฉบับหรือสถานะ |
 |---|---|---|
 | แบบเสนอโครงงาน | [docs/srs/proposal.pdf](docs/srs/proposal.pdf) | ลงนามแล้ว (ENGSE211) |
-| SRS และ RTM | [docs/srs/SRS-T18.pdf](docs/srs/SRS-T18.pdf) · [.docx](docs/srs/SRS-T18.docx) | 1.0 (tag srs-v1.0) |
-| เอกสารออกแบบ | [docs/design/](docs/design/) | ยังไม่ถึงกำหนด (ครั้งที่ 4) |
+| SRS และ RTM | [docs/srs/SRS-T18.pdf](docs/srs/SRS-T18.pdf) · [.docx](docs/srs/SRS-T18.docx) | 1.2 (tag srs-v1.2) |
+| เอกสารออกแบบ (SDD) และ API | [docs/design/SDD-T18.pdf](docs/design/SDD-T18.pdf) · [.docx](docs/design/SDD-T18.docx) · [openapi.yaml](docs/design/openapi.yaml) | 1.0 (tag sdd-v1.0) |
 | V&V Profile | [docs/vv/00-vv-profile.md](docs/vv/00-vv-profile.md) | ส่งแล้ว (ครั้งที่ 1) |
 | V&V Strategy | [docs/vv/02-vv-strategy.md](docs/vv/02-vv-strategy.md) | 1.0 (8 ธ.ค. 2569) |
-| จุดตรวจ CP1–CP5 | [docs/vv/](docs/vv/) | CP1 ยังไม่ถึงกำหนด (13 ธ.ค. 2569) |
+| แผนทดสอบหลัก (MTP) และทะเบียนความเสี่ยง | [docs/vv/cp2/](docs/vv/cp2/) | 1.0 (CP2) |
+| จุดตรวจ CP1–CP5 | [docs/vv/](docs/vv/) | CP2 ส่งแล้ว · CP3 กำหนด 17 ม.ค. 2570 |
 
 ## 5. การทำงานร่วมกันและการแจ้งข้อบกพร่อง
 
@@ -66,7 +67,7 @@ git lfs install   # ถ้ามีไฟล์ขนาดใหญ่
 - วิธีรวมโค้ด: ทำใน branch แยก เปิด pull request ให้เพื่อนรีวิวก่อน merge (ส่วน F-03 และ F-05 ตรวจการตั้งค่า XR rig และค่าขอบเวลาเป็นพิเศษ)
 - CI ที่รันทุก pull request: [`.github/workflows/lint.yml`](.github/workflows/lint.yml) ตรวจรูปแบบโค้ด C# ด้วย `dotnet format` และตรวจเอกสาร Markdown ด้วย `markdownlint-cli2`
 - แจ้งข้อบกพร่อง: เปิด issue ติดป้าย `type:defect` กับป้ายความรุนแรงหนึ่งป้าย `severity:critical`, `severity:major` หรือ `severity:minor`
-- รุ่นของเอกสาร: ใช้ git tag เช่น `srs-v1.0`, `srs-v1.1`
+- รุ่นของเอกสาร: ใช้ git tag เช่น `srs-v1.0`, `srs-v1.2`, `sdd-v1.0`
 
 ### กติกาการรวมโค้ดของทีม (ใช้ทุก Sprint)
 
